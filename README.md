@@ -1,11 +1,15 @@
 # Netflix Streaming ChatBI & MCP Analytics Platform
 
-[English](README.md) | [简体中文](README_ZH.md)
+**English** | [简体中文](README_ZH.md)
 
 [![Python 3.12](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)](#local-setup--quickstart)
+[![LangGraph](https://img.shields.io/badge/LangGraph-1.2-1C3C3C?logo=langchain&logoColor=white)](#key-platform-capabilities)
+[![MCP SDK v2](https://img.shields.io/badge/MCP%20SDK-v2%20(2.3.0)-111827)](#mcp-server-integration)
 [![FastAPI](https://img.shields.io/badge/FastAPI-1.0.0-009688?logo=fastapi&logoColor=white)](#fastapi-analytics-microservice-7-endpoints)
 [![Streamlit](https://img.shields.io/badge/Streamlit-1.68-E50914?logo=streamlit&logoColor=white)](#interactive-workbench-screenshots)
-[![MCP SDK v2](https://img.shields.io/badge/MCP%20SDK-v2%20(2.3.0)-111827)](#mcp-server-integration)
+[![E2E Benchmark](https://img.shields.io/badge/E2E%20EX%20%26%20Security-30%2F30%20Passed-brightgreen)](#verified-engineering--evaluation-metrics)
+[![Clean-Clone Tests](https://img.shields.io/badge/Clean--Clone%20Tests-29%2F29%20Passed-brightgreen)](#verification-benchmarks--technical-reports)
+[![Docker](https://img.shields.io/badge/Docker-Compose%20Ready-2496ED?logo=docker&logoColor=white)](#docker-compose-deployment)
 [![License: MIT](https://img.shields.io/badge/License-MIT-10B981)](LICENSE)
 
 An end-to-end, offline-first **Text-to-SQL ChatBI, Dual Read-Only SQL Security, and Official Model Context Protocol (MCP) Analytics Platform** built over a normalized **39-table 3NF SQLite analytical warehouse** covering streaming subscription growth & churn, anti-sharing & concurrent-device risk enforcement, video catalog & collaborative recommendations, and the Netflix Games virtual economy.
@@ -52,7 +56,7 @@ Every metric below is backed by reproducible local scripts and artifacts inside 
 | **Governed Semantic Layer** | **18** bilingual business metrics across 4 domains; **18 / 18** canonical SQL queries verified in SQLite `mode=ro` | `data/semantic/business_metrics_catalog.json`, `src/semantic_layer.py` |
 | **Standard Execution Accuracy (EX)** | **100.0% (20 / 20)** exact value-level match against independent `gold_sql` | `reports/chatbi_e2e_eval_results.json`, [reports/chatbi_e2e_eval_report_zh.md](reports/chatbi_e2e_eval_report_zh.md) |
 | **All-Analytical EX (incl. Self-Correction)** | **100.0% (23 / 23)**; **100.0% (3 / 3)** 1-round fault-injected recovery | `tools/evaluate_chatbi_e2e.py`, `reports/chatbi_e2e_eval_results.json` |
-| **BM25 Bilingual Schema Linking** | **100.0% (23 / 23)** core table/view hit rate (~84.6% table context compression) | `src/schema_linker.py`, `reports/chatbi_e2e_eval_results.json` |
+| **BM25 Bilingual Schema Linking** | **100.0% (23 / 23)** core table/view hit rate (**84.62%** table context compression: `39 -> 6` tables) | `src/schema_linker.py`, `reports/chatbi_e2e_eval_results.json` |
 | **Dual Read-Only SQL Security** | **100.0% (5 / 5)** E2E adversarial hard-block rate (**0** retries, **0** DB writes, DB SHA-256 unchanged) | `src/sql_guard.py`, `reports/chatbi_e2e_eval_results.json` |
 | **Out-of-Scope Rejection & Chart Validity** | **100.0% (2 / 2)** OOS clean rejection; **100.0% (23 / 23)** valid Plotly `ChartSpec` | `src/chart_recommender.py`, `reports/chatbi_e2e_eval_results.json` |
 | **Offline End-to-End Latency** | **P50 = 22.8 ms** (`22.788 ms`), **P95 = 30.3 ms** (`30.261 ms`) across all 30 scenarios | `reports/chatbi_e2e_eval_results.json` |
@@ -110,7 +114,11 @@ grep -v -i '^pywin32==' requirements.txt > /tmp/req-unix.txt
 ### 2. Bootstrap the Deterministic 3NF Warehouse (`random_state = 42`)
 
 ```bash
-.venv/Scripts/python.exe -m src.seed_warehouse
+# Windows
+.venv\Scripts\python.exe -m src.seed_warehouse
+
+# macOS / Linux
+.venv/bin/python -m src.seed_warehouse
 ```
 
 ### 3. Launch the Full Local Stack (FastAPI + Streamlit)
@@ -119,13 +127,13 @@ grep -v -i '^pywin32==' requirements.txt > /tmp/req-unix.txt
   ```bat
   run_chatbi_stack.bat
   ```
-- **Manual launch (cross-platform)**:
+- **Manual launch (cross-platform; on macOS / Linux use `.venv/bin/python`)**:
   ```bash
   # Terminal 1 — FastAPI Analytics API (:8000)
-  .venv/Scripts/python.exe -m uvicorn api.main:app --host 127.0.0.1 --port 8000
+  .venv\Scripts\python.exe -m uvicorn api.main:app --host 127.0.0.1 --port 8000
 
   # Terminal 2 — Streamlit Executive Workbench (:8501)
-  .venv/Scripts/python.exe -m streamlit run app/chatbi_workbench.py --server.port 8501
+  .venv\Scripts\python.exe -m streamlit run app/chatbi_workbench.py --server.port 8501
   ```
 
 Open `http://127.0.0.1:8501` for the Workbench and `http://127.0.0.1:8000/docs` for the interactive OpenAPI documentation.
@@ -165,7 +173,11 @@ Services come up offline-first (`ALLOW_EXTERNAL_API=false`):
 Start the official MCP Python SDK v2 server (`mcp==2.3.0`) completely offline over `stdio`:
 
 ```bash
-.venv/Scripts/python.exe -m mcp_server.server
+# Windows
+.venv\Scripts\python.exe -m mcp_server.server
+
+# macOS / Linux
+.venv/bin/python -m mcp_server.server
 ```
 
 - **5 Read-Only Tools**: `list_business_metrics`, `inspect_warehouse_schema`, `validate_and_run_readonly_sql`, `ask_streaming_chatbi`, `get_antisharing_risk_brief`
@@ -178,11 +190,11 @@ See the complete client configuration templates (**Antigravity**, **Claude Deskt
 ## Verification, Benchmarks & Technical Reports
 
 ```bash
-# Re-run the 30-scenario bilingual EX & Security benchmark
-.venv/Scripts/python.exe -m tools.evaluate_chatbi_e2e
+# Re-run the 30-scenario bilingual EX & Security benchmark (macOS/Linux: .venv/bin/python)
+.venv\Scripts\python.exe -m tools.evaluate_chatbi_e2e
 
-# Run the full automated test suite
-.venv/Scripts/python.exe -m pytest -v
+# Run the full automated test suite (29/29 zero-skip clean-clone pass)
+.venv\Scripts\python.exe -m pytest -v
 ```
 
 - **3NF Modeling & Indexing Report (ZH)**: [reports/warehouse_modeling_report_zh.md](reports/warehouse_modeling_report_zh.md)
@@ -190,3 +202,46 @@ See the complete client configuration templates (**Antigravity**, **Claude Deskt
 - **MCP Integration Guide (EN)**: [docs/MCP_INTEGRATION_GUIDE.md](docs/MCP_INTEGRATION_GUIDE.md)
 - **Release Changelog**: [CHANGELOG.md](CHANGELOG.md)
 - **License**: [LICENSE](LICENSE)
+
+---
+
+## Repository Structure
+
+```text
+netflix-chatbi-mcp/
+├─ api/
+│  └─ main.py                           # FastAPI 1.0.0 microservice (7 read-only endpoints + real SSE)
+├─ app/
+│  └─ chatbi_workbench.py               # 4-view Streamlit 1.68 executive workbench (:8501)
+├─ mcp_server/
+│  └─ server.py                         # Official MCP Python SDK v2 stdio server (5 tools + 2 resources)
+├─ src/
+│  ├─ warehouse_schema.py               # 39-table 3NF SQLite DDL, 38 indexes, 5 governed views
+│  ├─ seed_warehouse.py                 # Deterministic synthetic generator (random_state = 42, 20,200 rows)
+│  ├─ semantic_layer.py                 # 18 governed metrics & OS-level SQLite mode=ro executor
+│  ├─ schema_linker.py                  # Pure-Python Okapi BM25 bilingual schema & FK path linker
+│  ├─ sql_guard.py                      # sqlglot SQLite AST read-only allowlist & LIMIT <= 200 guard
+│  ├─ chart_recommender.py              # Deterministic Plotly ChartSpec & grounded insight synthesizer
+│  ├─ observability.py                  # Thread-safe redacted JSONL TraceLogger & P50/P95 aggregator
+│  ├─ chatbi_agent.py                   # LangGraph 6-node + repair_sql self-correcting ChatBI StateGraph
+│  └─ evaluate_chatbi_e2e.py            # 30-scenario bilingual gold-SQL EX & adversarial security runner
+├─ data/
+│  ├─ semantic/business_metrics_catalog.json
+│  └─ eval/chatbi_e2e_scenarios.json
+├─ docs/MCP_INTEGRATION_GUIDE.md        # Antigravity / Claude Desktop / Cursor MCP configuration templates
+├─ reports/                             # 3NF modeling report & 30-scenario E2E evaluation artifacts
+├─ tests/                               # 4 clean-clone pytest suites (29/29 passed, 0 skipped)
+├─ tools/                               # CLI E2E benchmark runner & 7-gate whitelisted release exporter
+├─ assets/screenshots/chatbi_workbench/ # 5 verified 1440px live workbench screenshots
+├─ Dockerfile / docker-compose.yml / .dockerignore / run_chatbi_stack.bat
+└─ .env.example / .gitignore / requirements.txt / CHANGELOG.md / LICENSE / README.md / README_ZH.md
+```
+
+---
+
+## Honest Engineering Boundaries & Limitations
+
+1. **Deterministic Synthetic Dataset**: All 20,200 analytical records (`2023-01` to `2025-12`) are deterministically generated (`random_state = 42`) with anonymized `ACC-XXXX` identifiers and RFC 1918 private IPs for reproducible engineering demonstration—never proprietary Netflix production data or real user PII.
+2. **Offline-First Text-to-SQL Execution Scope**: The default offline mode (`allow_external_api = False`) uses deterministic BM25 semantic routing, governed view templates, and AST-verified repair rules to guarantee reproducible 100% benchmark accuracy with zero external API keys. Free-form ad-hoc natural-language queries outside the governed analytical patterns can opt in to an OpenAI-compatible LLM (`ALLOW_EXTERNAL_API=true` in local `.env`) while remaining strictly governed by the same `sqlglot` AST + SQLite `mode=ro` read-only defense.
+3. **Local Portfolio Stack (Not Cloud Multi-Tenant Production)**: Packaged with SQLite + FastAPI + Streamlit + Docker Compose for single-node local reproducibility; does not include enterprise RBAC/SSO authentication, distributed warehouse federation, or external cloud telemetry backends.
+4. **Rule-Based Anti-Sharing Thresholds**: Anti-sharing tiers (`High` / `Medium` / `Low`) and sweep-line concurrent-device violation rules reflect transparent, configurable analytical baselines designed for interpretability and zero false positives on registered extra members (`91 / 91`).

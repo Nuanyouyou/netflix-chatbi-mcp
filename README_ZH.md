@@ -1,11 +1,15 @@
 # Netflix 流媒体 ChatBI 与 MCP 智能数据分析平台
 
-[English](README.md) | [简体中文](README_ZH.md)
+[English](README.md) | **简体中文**
 
 [![Python 3.12](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)](#本地安装与快速启动)
+[![LangGraph](https://img.shields.io/badge/LangGraph-1.2-1C3C3C?logo=langchain&logoColor=white)](#核心工程亮点)
+[![MCP SDK v2](https://img.shields.io/badge/MCP%20SDK-v2%20(2.3.0)-111827)](#mcp-server-接入指南)
 [![FastAPI](https://img.shields.io/badge/FastAPI-1.0.0-009688?logo=fastapi&logoColor=white)](#fastapi-分析微服务7-个核心接口)
 [![Streamlit](https://img.shields.io/badge/Streamlit-1.68-E50914?logo=streamlit&logoColor=white)](#交互式工作台实景展示)
-[![MCP SDK v2](https://img.shields.io/badge/MCP%20SDK-v2%20(2.3.0)-111827)](#mcp-server-接入指南)
+[![E2E 评测](https://img.shields.io/badge/E2E%20EX%20%26%20安全评测-30%2F30%20全通过-brightgreen)](#实测工程与评测核心指标)
+[![Clean-Clone 单测](https://img.shields.io/badge/Clean--Clone%20单测-29%2F29%20零跳过-brightgreen)](#自动化测试评测复现与技术报告)
+[![Docker](https://img.shields.io/badge/Docker-Compose%20就绪-2496ED?logo=docker&logoColor=white)](#docker-compose-一键容器化部署)
 [![License: MIT](https://img.shields.io/badge/License-MIT-10B981)](LICENSE)
 
 面向流媒体商业智能场景打造的端到端、默认离线安全 **Text-to-SQL ChatBI、双层只读 SQL 安全防护与官方 Model Context Protocol (MCP) 数据分析平台**。底座基于规范化升级的 **39 表 3NF SQLite 分析数仓**，完整覆盖订阅增长与 MRR/流失分析、账号反共享与并发设备限流风控、影视内容消费与协同过滤推荐，以及 Netflix 游戏生态虚拟资产经济四大核心业务域。
@@ -50,11 +54,11 @@ flowchart LR
 | --- | --- | --- |
 | **3NF 分析数仓建模** | **39 / 39** 张表 100% 填充（**0** 空表）、**20,200** 行、**0** 外键违例、**38** 定向索引、**5** 官方治理视图 | `src/warehouse_schema.py`、`src/seed_warehouse.py`、[reports/warehouse_modeling_report_zh.md](reports/warehouse_modeling_report_zh.md) |
 | **双语语义指标层** | 4 大业务域共 **18** 项中英双语治理指标；**18 / 18** 标准 SQL 在 SQLite `mode=ro` 下实测通过 | `data/semantic/business_metrics_catalog.json`、`src/semantic_layer.py` |
-| **标准分析执行准确率（EX）** | **100.0%（20 / 20）**与独立 `gold_sql` 结果集逐行逐列精确匹配 | `reports/chatbi_e2e_eval_results.json`、[reports/chatbi_e2e_eval_report_zh.md](reports/chatbi_e2e_eval_report_zh.md) |
-| **全分析 EX（含故障自修正）** | **100.0%（23 / 23）**；3 类可控故障注入 **100.0%（3 / 3）**单轮修复恢复 | `tools/evaluate_chatbi_e2e.py`、`reports/chatbi_e2e_eval_results.json` |
-| **BM25 双语 Schema Linking** | **100.0%（23 / 23）**核心表/视图命中率（表上下文平均压缩约 84.6%） | `src/schema_linker.py`、`reports/chatbi_e2e_eval_results.json` |
-| **双层只读 SQL 安全拦截** | **100.0%（5 / 5）**端到端对抗硬拦截（**0** 重试、**0** 写库、全库 SHA-256 前后完全一致） | `src/sql_guard.py`、`reports/chatbi_e2e_eval_results.json` |
-| **超范围拒答与图表有效率** | **100.0%（2 / 2）**非流媒体问题零 SQL 拒答；**100.0%（23 / 23）**合法 Plotly 图表规范 | `src/chart_recommender.py`、`reports/chatbi_e2e_eval_results.json` |
+| **标准分析执行准确率（EX）** | **100.0% (20 / 20)** 与独立 `gold_sql` 结果集逐行逐列精确匹配 | `reports/chatbi_e2e_eval_results.json`、[reports/chatbi_e2e_eval_report_zh.md](reports/chatbi_e2e_eval_report_zh.md) |
+| **全分析 EX（含故障自修正）** | **100.0% (23 / 23)**；3 类可控故障注入 **100.0% (3 / 3)** 单轮修复恢复 | `tools/evaluate_chatbi_e2e.py`、`reports/chatbi_e2e_eval_results.json` |
+| **BM25 双语 Schema Linking** | **100.0% (23 / 23)** 核心表/视图命中率（表上下文精准压缩 **84.62%**：`39 -> 6` 表） | `src/schema_linker.py`、`reports/chatbi_e2e_eval_results.json` |
+| **双层只读 SQL 安全拦截** | **100.0% (5 / 5)** 端到端对抗硬拦截（**0** 重试、**0** 写库、全库 SHA-256 前后完全一致） | `src/sql_guard.py`、`reports/chatbi_e2e_eval_results.json` |
+| **超范围拒答与图表有效率** | **100.0% (2 / 2)** 非流媒体问题零 SQL 拒答；**100.0% (23 / 23)** 合法 Plotly 图表规范 | `src/chart_recommender.py`、`reports/chatbi_e2e_eval_results.json` |
 | **离线端到端延迟** | 全场景 **P50 = 22.8 ms**（`22.788 ms`），**P95 = 30.3 ms**（`30.261 ms`） | `reports/chatbi_e2e_eval_results.json` |
 | **官方 MCP SDK v2 服务** | **5** 项只读标注业务工具 + **2** 项只读 JSON 资源（`mcp==2.3.0`，离线 `stdio`） | `mcp_server/server.py`、[docs/MCP_INTEGRATION_GUIDE.md](docs/MCP_INTEGRATION_GUIDE.md) |
 | **FastAPI 分析微服务** | **7** 个生产级只读接口，含逐节点实时 SSE 流式推送（`POST /api/v1/chatbi/stream`） | `api/main.py` |
@@ -110,7 +114,11 @@ grep -v -i '^pywin32==' requirements.txt > /tmp/req-unix.txt
 ### 2. 一键构建确定性 3NF 分析数仓（`random_state = 42`）
 
 ```bash
-.venv/Scripts/python.exe -m src.seed_warehouse
+# Windows
+.venv\Scripts\python.exe -m src.seed_warehouse
+
+# macOS / Linux
+.venv/bin/python -m src.seed_warehouse
 ```
 
 ### 3. 启动本地完整服务栈（FastAPI + Streamlit）
@@ -119,13 +127,13 @@ grep -v -i '^pywin32==' requirements.txt > /tmp/req-unix.txt
   ```bat
   run_chatbi_stack.bat
   ```
-- **跨平台手动启动**：
+- **跨平台手动启动**（macOS / Linux 请使用 `.venv/bin/python`）：
   ```bash
   # 终端 1 — FastAPI 分析微服务 (:8000)
-  .venv/Scripts/python.exe -m uvicorn api.main:app --host 127.0.0.1 --port 8000
+  .venv\Scripts\python.exe -m uvicorn api.main:app --host 127.0.0.1 --port 8000
 
   # 终端 2 — Streamlit 执行分析工作台 (:8501)
-  .venv/Scripts/python.exe -m streamlit run app/chatbi_workbench.py --server.port 8501
+  .venv\Scripts\python.exe -m streamlit run app/chatbi_workbench.py --server.port 8501
   ```
 
 启动后访问 `http://127.0.0.1:8501` 使用交互式工作台，访问 `http://127.0.0.1:8000/docs` 查看 Swagger API 文档。
@@ -165,7 +173,11 @@ docker compose up --build
 基于官方 Python MCP SDK v2（`mcp==2.3.0`）完全离线运行于 `stdio` 协议：
 
 ```bash
-.venv/Scripts/python.exe -m mcp_server.server
+# Windows
+.venv\Scripts\python.exe -m mcp_server.server
+
+# macOS / Linux
+.venv/bin/python -m mcp_server.server
 ```
 
 - **5 项只读标注工具**：`list_business_metrics`、`inspect_warehouse_schema`、`validate_and_run_readonly_sql`、`ask_streaming_chatbi`、`get_antisharing_risk_brief`
@@ -178,11 +190,11 @@ docker compose up --build
 ## 自动化测试、评测复现与技术报告
 
 ```bash
-# 一键复现 30 场景双语 EX 与安全端到端评测
-.venv/Scripts/python.exe -m tools.evaluate_chatbi_e2e
+# 一键复现 30 场景双语 EX 与安全端到端评测（macOS / Linux 请改用 .venv/bin/python）
+.venv\Scripts\python.exe -m tools.evaluate_chatbi_e2e
 
-# 运行全量自动化单元测试
-.venv/Scripts/python.exe -m pytest -v
+# 运行全量自动化单元测试（Clean-Clone 29/29 零跳过全通过）
+.venv\Scripts\python.exe -m pytest -v
 ```
 
 - **3NF 数仓建模与索引实测报告（中文）**：[reports/warehouse_modeling_report_zh.md](reports/warehouse_modeling_report_zh.md)
@@ -190,3 +202,46 @@ docker compose up --build
 - **MCP 协议外部接入指南（英文）**：[docs/MCP_INTEGRATION_GUIDE.md](docs/MCP_INTEGRATION_GUIDE.md)
 - **版本更新日志**：[CHANGELOG.md](CHANGELOG.md)
 - **开源许可协议**：[LICENSE](LICENSE)
+
+---
+
+## 仓库目录结构
+
+```text
+netflix-chatbi-mcp/
+├─ api/
+│  └─ main.py                           # FastAPI 1.0.0 分析微服务（7 只读接口 + 实时 SSE）
+├─ app/
+│  └─ chatbi_workbench.py               # 4 视图 Streamlit 1.68 执行分析工作台 (:8501)
+├─ mcp_server/
+│  └─ server.py                         # 官方 MCP Python SDK v2 stdio 服务（5 工具 + 2 资源）
+├─ src/
+│  ├─ warehouse_schema.py               # 39 表 3NF SQLite DDL、38 索引与 5 官方治理视图
+│  ├─ seed_warehouse.py                 # 确定性合成数据引擎（random_state = 42，20,200 行）
+│  ├─ semantic_layer.py                 # 18 项双语语义指标与 SQLite mode=ro 只读执行器
+│  ├─ schema_linker.py                  # 纯 Python Okapi BM25 双语 Schema 与外键路径检索
+│  ├─ sql_guard.py                      # sqlglot SQLite AST 静态白名单与 LIMIT <= 200 护栏
+│  ├─ chart_recommender.py              # 确定性 Plotly 图表推荐与数据锚定商业洞察
+│  ├─ observability.py                  # 线程安全脱敏 JSONL TraceLogger 与 P50/P95 聚合
+│  ├─ chatbi_agent.py                   # LangGraph 6 节点 + repair_sql 自修正 ChatBI 状态图
+│  └─ evaluate_chatbi_e2e.py            # 30 场景双语黄金 SQL EX 与安全对抗评测引擎
+├─ data/
+│  ├─ semantic/business_metrics_catalog.json
+│  └─ eval/chatbi_e2e_scenarios.json
+├─ docs/MCP_INTEGRATION_GUIDE.md        # Antigravity / Claude Desktop / Cursor MCP 接入模板
+├─ reports/                             # 3NF 数仓建模报告与 30 场景 E2E 评测产物
+├─ tests/                               # 4 套 Clean-Clone pytest 单测（29/29 通过，0 跳过）
+├─ tools/                               # CLI 评测复现入口与 7 门禁白名单公开仓导出器
+├─ assets/screenshots/chatbi_workbench/ # 5 张 1440px 实景工作台高清截图
+├─ Dockerfile / docker-compose.yml / .dockerignore / run_chatbi_stack.bat
+└─ .env.example / .gitignore / requirements.txt / CHANGELOG.md / LICENSE / README.md / README_ZH.md
+```
+
+---
+
+## 工程边界与诚实局限性声明
+
+1. **确定性合成数仓边界**：全库 20,200 行业务记录（`2023-01` 至 `2025-12`）均基于 `random_state = 42` 确定性合成，采用脱敏账号编码（`ACC-XXXX`）与 RFC 1918 私有网段，用于数据建模与 Text-to-SQL 工程验证，并非 Netflix 官方生产数据或真实用户隐私。
+2. **离线优先与外部 LLM 扩展边界**：默认离线模式（`allow_external_api = False`）依托 BM25 语义路由、治理视图模板与 AST 校验修复保障 100% 离线确定性与零密钥复现；如需对任意开放式自由提问进行生成式 Text-to-SQL，可在本地 `.env` 显式开启 `ALLOW_EXTERNAL_API=true` 接入 OpenAI 兼容模型，且所有生成 SQL 仍强制经过 `sqlglot` AST + SQLite `mode=ro` 双层只读防线。
+3. **本地作品集工程栈（非云端多租户集群）**：以 SQLite + FastAPI + Streamlit + Docker Compose 实现单机一键复现，未包含企业级多租户 SSO/RBAC 鉴权、分布式列式数仓联邦查询或云端链路追踪集群。
+4. **反共享与并发限流规则基线**：账号风险分层（`High` / `Medium` / `Low`）与扫描线并发超限规则采用透明可配置的业务规则基线，兼顾可解释性与合法额外成员零误报（`91 / 91`）。
