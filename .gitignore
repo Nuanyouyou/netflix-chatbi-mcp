@@ -1,0 +1,38 @@
+# Read-only legacy academic materials (contains PII & course files; permanently excluded)
+original_materials/
+
+# Isolated Python virtual environment
+.venv/
+venv/
+
+# Local secrets & environment overrides
+.env
+.env.*
+!.env.example
+
+# Generated SQLite databases & runtime logs
+data/*.db
+*.db
+*.sqlite
+*.sqlite3
+logs/
+*.log
+
+# Python build, cache & test artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+build/
+dist/
+*.egg-info/
+
+# OS & editor clutter
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

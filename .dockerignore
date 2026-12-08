@@ -1,0 +1,28 @@
+# Permanently excluded private, local, and runtime artifacts
+original_materials/
+.venv/
+venv/
+.git/
+.gitignore
+.env
+.env.*
+logs/
+*.log
+data/*.db
+*.db
+*.sqlite
+*.sqlite3
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Private workflow & internal audit documents
+AGENTS.md
+DELIVERY_REPORT.md
+docs/PHASE_0_BASELINE_AUDIT.md
+docs/original_materials_sha256.json
+tests/test_phase0_environment.py

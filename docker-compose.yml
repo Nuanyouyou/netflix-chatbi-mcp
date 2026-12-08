@@ -1,0 +1,50 @@
+services:
+  chatbi-api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: netflix-chatbi-api
+    environment:
+      ALLOW_EXTERNAL_API: "false"
+      PYTHONUTF8: "1"
+    ports:
+      - "8000:8000"
+    command: ["uvicorn", "api.main:app", "--host", "0.0.0.0", "--port", "8000"]
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3)",
+        ]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+    restart: unless-stopped
+
+  chatbi-workbench:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: netflix-chatbi-workbench
+    environment:
+      ALLOW_EXTERNAL_API: "false"
+      CHATBI_API_URL: "http://chatbi-api:8000"
+      PYTHONUTF8: "1"
+    ports:
+      - "8501:8501"
+    depends_on:
+      chatbi-api:
+        condition: service_healthy
+    command:
+      [
+        "streamlit",
+        "run",
+        "app/chatbi_workbench.py",
+        "--server.address=0.0.0.0",
+        "--server.port=8501",
+        "--server.headless=true",
+      ]
+    restart: unless-stopped
